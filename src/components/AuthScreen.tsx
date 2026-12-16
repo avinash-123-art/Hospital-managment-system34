@@ -1,7 +1,8 @@
 import React, {useState} from 'react';
 import {signInWithPopup} from 'firebase/auth';
-import {ShieldCheck, Stethoscope, ArrowRight} from 'lucide-react';
+import {ShieldCheck, Stethoscope, ArrowRight, Copy, Check, ExternalLink} from 'lucide-react';
 import {auth, googleProvider} from '../firebase';
+import firebaseConfig from '../../firebase-applet-config.json';
 
 interface AuthScreenProps {
   externalError?: string | null;
@@ -10,20 +11,46 @@ interface AuthScreenProps {
 export const AuthScreen: React.FC<AuthScreenProps> = ({externalError}) => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [unauthorizedHost, setUnauthorizedHost] = useState<string | null>(null);
+  const [copiedHost, setCopiedHost] = useState(false);
+
+  const authSettingsUrl = `https://console.firebase.google.com/project/${firebaseConfig.projectId}/authentication/settings`;
 
   const handleGoogleSignIn = async () => {
     setError(null);
+    setUnauthorizedHost(null);
     setLoading(true);
     try {
       await signInWithPopup(auth, googleProvider);
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Google sign-in failed.';
-      if (!msg.includes('popup-closed-by-user')) {
+      if (msg.includes('auth/unauthorized-domain')) {
+        const host = typeof window !== 'undefined' ? window.location.hostname : '';
+        setUnauthorizedHost(host);
+        setError(
+          `This domain (${host || 'current host'}) is not yet listed under Firebase Authorized domains.`
+        );
+      } else if (msg.includes('auth/popup-blocked')) {
+        setError(
+          'Your browser blocked the Google sign-in popup. Please allow popups for this site and click Continue with Google again.'
+        );
+      } else if (msg.includes('auth/operation-not-allowed')) {
+        setError(
+          'Google sign-in provider is not enabled in Firebase Authentication → Sign-in method.'
+        );
+      } else if (!msg.includes('popup-closed-by-user')) {
         setError(msg);
       }
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleCopyHost = async () => {
+    if (!unauthorizedHost) return;
+    await navigator.clipboard.writeText(unauthorizedHost);
+    setCopiedHost(true);
+    setTimeout(() => setCopiedHost(false), 1800);
   };
 
   const displayError = error || externalError;
@@ -89,8 +116,47 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({externalError}) => {
           </p>
 
           {displayError && (
-            <div className="mt-4 p-3 rounded-lg bg-rose-50 border border-rose-200 text-sm text-rose-800">
-              {displayError}
+            <div className="mt-4 p-3.5 rounded-lg bg-rose-50 border border-rose-200 text-sm text-rose-900 space-y-2.5">
+              <p className="font-medium">{displayError}</p>
+              {unauthorizedHost && (
+                <div className="pt-2 border-t border-rose-200 space-y-2 text-xs text-rose-800">
+                  <p>
+                    1. Open Firebase Authentication Settings and select{' '}
+                    <strong>Authorized domains → Add domain</strong>.
+                  </p>
+                  <div className="flex items-center gap-2 bg-white border border-rose-200 rounded-md px-2.5 py-1.5">
+                    <code className="font-mono text-[11px] text-slate-800 truncate flex-1">
+                      {unauthorizedHost}
+                    </code>
+                    <button
+                      type="button"
+                      onClick={handleCopyHost}
+                      className="inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 rounded shrink-0"
+                    >
+                      {copiedHost ? (
+                        <>
+                          <Check className="w-3 h-3 text-emerald-600" />
+                          <span>Copied</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="w-3 h-3" />
+                          <span>Copy</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                  <a
+                    href={authSettingsUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 font-medium text-blue-700 hover:underline"
+                  >
+                    <span>Open Firebase Authorized Domains</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                </div>
+              )}
             </div>
           )}
 

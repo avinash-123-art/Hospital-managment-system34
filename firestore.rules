@@ -265,7 +265,7 @@ service cloud.firestore {
     // Staff Users (PII-isolated: owner or admin can read single doc; admin lists)
     match /staffUsers/{uid} {
       allow get: if isValidId(uid) && (isOwner(uid) || isAdmin());
-      allow list: if isAdmin() && existing().uid is string;
+      allow list: if isAdmin() && request.query.limit <= 100;
       allow create: if isValidId(uid)
         && isValidStaffUser(incoming())
         && incoming().uid == uid
@@ -292,7 +292,7 @@ service cloud.firestore {
     // Departments
     match /departments/{departmentId} {
       allow get: if isValidId(departmentId) && isStaff();
-      allow list: if isStaff() && existing().code is string;
+      allow list: if isStaff() && request.query.limit <= 100;
       allow create: if isValidId(departmentId)
         && isAdmin()
         && isValidDepartment(incoming())
@@ -308,7 +308,7 @@ service cloud.firestore {
     // Doctors
     match /doctors/{doctorId} {
       allow get: if isValidId(doctorId) && isStaff();
-      allow list: if isStaff() && existing().doctorCode is string;
+      allow list: if isStaff() && request.query.limit <= 100;
       allow create: if isValidId(doctorId)
         && isAdmin()
         && isValidDoctor(incoming())
@@ -332,7 +332,7 @@ service cloud.firestore {
     // Patients
     match /patients/{patientId} {
       allow get: if isValidId(patientId) && isStaff();
-      allow list: if isStaff() && existing().patientCode is string;
+      allow list: if isStaff() && request.query.limit <= 100;
       allow create: if isValidId(patientId)
         && isFrontDeskOrAdmin()
         && isValidPatient(incoming())
@@ -359,7 +359,7 @@ service cloud.firestore {
     // Appointments & Atomic Slot Locks
     match /appointments/{appointmentId} {
       allow get: if isValidId(appointmentId) && isStaff();
-      allow list: if isStaff() && existing().appointmentCode is string;
+      allow list: if isStaff() && request.query.limit <= 100;
       allow create: if isValidId(appointmentId)
         && isStaff()
         && isValidAppointment(incoming())
@@ -392,7 +392,7 @@ service cloud.firestore {
 
     match /appointmentSlots/{slotKey} {
       allow get: if isValidId(slotKey) && isStaff();
-      allow list: if isStaff() && existing().doctorId is string;
+      allow list: if isStaff() && request.query.limit <= 100;
       allow create: if isValidId(slotKey)
         && isStaff()
         && isValidAppointmentSlot(incoming())
@@ -412,7 +412,7 @@ service cloud.firestore {
     // Medical Records (Strictly Admin & Doctor only — Receptionist denied)
     match /medicalRecords/{recordId} {
       allow get: if isValidId(recordId) && isClinicalOrAdmin();
-      allow list: if isClinicalOrAdmin() && existing().diagnosis is string;
+      allow list: if isClinicalOrAdmin() && request.query.limit <= 100;
       allow create: if isValidId(recordId)
         && isClinicalOrAdmin()
         && isValidMedicalRecord(incoming())
@@ -426,7 +426,7 @@ service cloud.firestore {
     // Bills & Payments Subcollection
     match /bills/{billId} {
       allow get: if isValidId(billId) && isStaff();
-      allow list: if isStaff() && existing().invoiceNumber is string;
+      allow list: if isStaff() && request.query.limit <= 100;
       allow create: if isValidId(billId)
         && isFrontDeskOrAdmin()
         && isValidBill(incoming())
@@ -457,7 +457,7 @@ service cloud.firestore {
 
       match /payments/{paymentId} {
         allow get: if isValidId(billId) && isValidId(paymentId) && isStaff();
-        allow list: if isValidId(billId) && isStaff() && existing().billId == billId;
+        allow list: if isValidId(billId) && isStaff() && request.query.limit <= 100;
         allow create: if isValidId(billId)
           && isValidId(paymentId)
           && isFrontDeskOrAdmin()
