@@ -1,0 +1,282 @@
+{
+  "entities": {
+    "StaffUser": {
+      "title": "StaffUser",
+      "description": "Authenticated hospital staff account with role-based access control.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "email": { "type": "string", "format": "email", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["ADMIN", "DOCTOR", "RECEPTIONIST"] },
+        "doctorId": { "type": "string", "maxLength": 128 },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "fullName", "email", "role", "active", "createdAt", "updatedAt"]
+    },
+    "Department": {
+      "title": "Department",
+      "description": "Hospital clinical department.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "code": { "type": "string", "minLength": 2, "maxLength": 16, "pattern": "^[A-Z0-9_\\-]+$" },
+        "description": { "type": "string", "maxLength": 300 },
+        "floor": { "type": "string", "maxLength": 60 },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "code", "description", "floor", "active", "createdAt"]
+    },
+    "Doctor": {
+      "title": "Doctor",
+      "description": "Physician profile, department assignment, fee, and weekly schedule.",
+      "type": "object",
+      "properties": {
+        "doctorCode": { "type": "string", "maxLength": 24, "pattern": "^[A-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "email": { "type": "string", "format": "email", "maxLength": 120 },
+        "phone": { "type": "string", "minLength": 3, "maxLength": 30 },
+        "departmentId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "specialization": { "type": "string", "maxLength": 100 },
+        "qualification": { "type": "string", "maxLength": 100 },
+        "consultationFee": { "type": "number" },
+        "availableDays": { "type": "array" },
+        "timeSlots": { "type": "array" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "doctorCode",
+        "fullName",
+        "email",
+        "phone",
+        "departmentId",
+        "specialization",
+        "qualification",
+        "consultationFee",
+        "availableDays",
+        "timeSlots",
+        "active",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Patient": {
+      "title": "Patient",
+      "description": "Registered hospital patient demographics and status.",
+      "type": "object",
+      "properties": {
+        "patientCode": { "type": "string", "maxLength": 32, "pattern": "^PAT-[0-9]{4}-[0-9]{4}$" },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "age": { "type": "number" },
+        "gender": { "type": "string", "enum": ["MALE", "FEMALE", "OTHER"] },
+        "phone": { "type": "string", "minLength": 3, "maxLength": 30 },
+        "email": { "type": "string", "maxLength": 120 },
+        "address": { "type": "string", "maxLength": 250 },
+        "bloodGroup": { "type": "string", "maxLength": 10 },
+        "registrationDate": { "type": "string", "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "active": { "type": "boolean" },
+        "createdByUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "patientCode",
+        "fullName",
+        "age",
+        "gender",
+        "phone",
+        "email",
+        "address",
+        "bloodGroup",
+        "registrationDate",
+        "active",
+        "createdByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Appointment": {
+      "title": "Appointment",
+      "description": "Outpatient consultation booking linked to patient, doctor, and department.",
+      "type": "object",
+      "properties": {
+        "appointmentCode": { "type": "string", "maxLength": 32, "pattern": "^APT-[0-9]{4}-[0-9]{4}$" },
+        "patientId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "doctorId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "departmentId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "appointmentDate": { "type": "string", "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "appointmentTime": { "type": "string", "maxLength": 5, "pattern": "^[0-9]{2}:[0-9]{2}$" },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 250 },
+        "status": { "type": "string", "enum": ["PENDING", "CONFIRMED", "COMPLETED", "CANCELLED"] },
+        "createdByUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "appointmentCode",
+        "patientId",
+        "doctorId",
+        "departmentId",
+        "appointmentDate",
+        "appointmentTime",
+        "reason",
+        "status",
+        "createdByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AppointmentSlot": {
+      "title": "AppointmentSlot",
+      "description": "Atomic lock document preventing conflicting double bookings for a doctor slot.",
+      "type": "object",
+      "properties": {
+        "doctorId": { "type": "string", "maxLength": 128 },
+        "appointmentDate": { "type": "string", "maxLength": 10 },
+        "appointmentTime": { "type": "string", "maxLength": 5 },
+        "appointmentId": { "type": "string", "maxLength": 128 },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["doctorId", "appointmentDate", "appointmentTime", "appointmentId", "active", "createdAt"]
+    },
+    "MedicalRecord": {
+      "title": "MedicalRecord",
+      "description": "Confidential physician notes, diagnoses, vitals, and prescriptions.",
+      "type": "object",
+      "properties": {
+        "patientId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "doctorId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "appointmentId": { "type": "string", "maxLength": 128 },
+        "visitDate": { "type": "string", "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "diagnosis": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "symptoms": { "type": "string", "maxLength": 400 },
+        "clinicalNotes": { "type": "string", "minLength": 1, "maxLength": 1500 },
+        "prescription": { "type": "string", "maxLength": 500 },
+        "vitals": { "type": "string", "maxLength": 200 },
+        "createdByUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "patientId",
+        "doctorId",
+        "visitDate",
+        "diagnosis",
+        "symptoms",
+        "clinicalNotes",
+        "prescription",
+        "vitals",
+        "createdByUid",
+        "createdAt"
+      ]
+    },
+    "Bill": {
+      "title": "Bill",
+      "description": "Patient invoice with consultation fee, service charges, and payment status.",
+      "type": "object",
+      "properties": {
+        "invoiceNumber": { "type": "string", "maxLength": 32, "pattern": "^INV-[0-9]{4}-[0-9]{4}$" },
+        "patientId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "doctorId": { "type": "string", "maxLength": 128 },
+        "appointmentId": { "type": "string", "maxLength": 128 },
+        "consultationFee": { "type": "number" },
+        "serviceItems": { "type": "array" },
+        "totalAmount": { "type": "number" },
+        "paidAmount": { "type": "number" },
+        "status": { "type": "string", "enum": ["PENDING", "PARTIAL", "PAID"] },
+        "issuedDate": { "type": "string", "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "notes": { "type": "string", "maxLength": 300 },
+        "createdByUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "invoiceNumber",
+        "patientId",
+        "consultationFee",
+        "serviceItems",
+        "totalAmount",
+        "paidAmount",
+        "status",
+        "issuedDate",
+        "notes",
+        "createdByUid",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Payment": {
+      "title": "Payment",
+      "description": "Individual payment transaction recorded against a hospital invoice.",
+      "type": "object",
+      "properties": {
+        "billId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "amount": { "type": "number" },
+        "method": { "type": "string", "enum": ["CASH", "CARD", "UPI", "INSURANCE"] },
+        "referenceNumber": { "type": "string", "maxLength": 60 },
+        "paidAt": { "type": "string", "maxLength": 10, "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$" },
+        "recordedByUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["billId", "amount", "method", "referenceNumber", "paidAt", "recordedByUid", "createdAt"]
+    },
+    "MetaSeedState": {
+      "title": "MetaSeedState",
+      "description": "Tracks one-time sample hospital data seeding state.",
+      "type": "object",
+      "properties": {
+        "seeded": { "type": "boolean" },
+        "seededByUid": { "type": "string", "maxLength": 128 },
+        "seededAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["seeded", "seededByUid", "seededAt"]
+    }
+  },
+  "firestore": {
+    "/staffUsers/{uid}": {
+      "schema": { "$ref": "#/entities/StaffUser" },
+      "description": "Hospital staff accounts and RBAC roles."
+    },
+    "/departments/{departmentId}": {
+      "schema": { "$ref": "#/entities/Department" },
+      "description": "Clinical hospital departments."
+    },
+    "/doctors/{doctorId}": {
+      "schema": { "$ref": "#/entities/Doctor" },
+      "description": "Doctor profiles and schedules."
+    },
+    "/patients/{patientId}": {
+      "schema": { "$ref": "#/entities/Patient" },
+      "description": "Registered hospital patient directory."
+    },
+    "/appointments/{appointmentId}": {
+      "schema": { "$ref": "#/entities/Appointment" },
+      "description": "Scheduled outpatient appointments."
+    },
+    "/appointmentSlots/{slotKey}": {
+      "schema": { "$ref": "#/entities/AppointmentSlot" },
+      "description": "Atomic booking lock documents preventing doctor slot conflicts."
+    },
+    "/medicalRecords/{recordId}": {
+      "schema": { "$ref": "#/entities/MedicalRecord" },
+      "description": "Restricted clinical notes, diagnoses, and prescriptions."
+    },
+    "/bills/{billId}": {
+      "schema": { "$ref": "#/entities/Bill" },
+      "description": "Patient invoices and billing totals."
+    },
+    "/bills/{billId}/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/Payment" },
+      "description": "Payment receipts recorded against an invoice."
+    },
+    "/meta/{docId}": {
+      "schema": { "$ref": "#/entities/MetaSeedState" },
+      "description": "One-time database initialization sentinel document."
+    }
+  }
+}
